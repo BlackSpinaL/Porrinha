@@ -24,7 +24,7 @@ def get_server_rooms():
 
 salas = get_server_rooms()
 
-# --- ESTILIZAÇÃO CUSTOMIZADA (MESA DE FELTRO OVAL) ---
+# --- ESTILIZAÇÃO CUSTOMIZADA (MESA + PALITOS AMARELOS) ---
 st.markdown("""
 <style>
 .sala-container {
@@ -61,7 +61,7 @@ st.markdown("""
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.9);
     text-align: center;
     pointer-events: none;
 }
@@ -72,7 +72,7 @@ st.markdown("""
     flex-direction: column;
     align-items: center;
     z-index: 10;
-    width: 110px;
+    width: 130px;
 }
 .circulo-avatar {
     width: 54px;
@@ -100,18 +100,35 @@ st.markdown("""
 }
 .etiqueta-nome {
     margin-top: 4px;
-    background-color: rgba(18, 18, 24, 0.92);
+    background-color: rgba(18, 18, 24, 0.95);
     color: #FFFFFF !important;
-    padding: 2px 8px;
+    padding: 3px 8px;
     border-radius: 10px;
-    border: 1px solid #444;
+    border: 1px solid #555;
     font-size: 12px;
     font-weight: bold;
     white-space: nowrap;
-    max-width: 105px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.7);
+}
+.palito-amarelo {
+    display: inline-block;
+    width: 4px;
+    height: 14px;
+    background: linear-gradient(to bottom, #FFF3B0 0%, #FFD166 40%, #F4A261 100%);
+    border-radius: 2px;
+    margin: 0 1px;
+    box-shadow: 0 0 4px rgba(255, 209, 102, 0.8);
+}
+.tag-palpite {
+    background-color: #FF4B4B;
+    color: #FFFFFF !important;
+    padding: 0 5px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 900;
 }
 .badge-acao {
     background-color: #ffd166;
@@ -216,25 +233,32 @@ def renderizar_mesa():
     sala = salas[st.session_state.sala_atual]
     eu = sala["jogadores"][st.session_state.meu_nome]
 
-    # Cabeçalho
+    # Cálculo do total de palitos vivos na mesa e faixa de palpites
+    total_palitos_mesa = sum(p["palitos"] for p in sala["jogadores"].values())
+    min_palpite_atual = len(sala["jogadores"]) if sala["rodada"] == 1 else 0
+
+    # Cabeçalho com resumo de palitos vivos
     c_tit, c_sair = st.columns([4, 1])
     with c_tit:
         st.title(f"🍻 Mesa: {st.session_state.sala_atual}")
-        st.caption(f"Rodada **{sala['rodada']}** | Jogadores: **{len(sala['jogadores'])}/{MAX_JOGADORES}** | Você: **{eu['avatar']} {st.session_state.meu_nome}**")
+        st.caption(
+            f"Rodada **{sala['rodada']}** | Jogadores: **{len(sala['jogadores'])}/{MAX_JOGADORES}** | "
+            f"Palitos em jogo: **{total_palitos_mesa}** (Palpites de **{min_palpite_atual}** até **{total_palitos_mesa}**)"
+        )
     with c_sair:
         st.write("")
         if st.button("Sair 🚪", use_container_width=True):
             st.session_state.sala_atual = None
             st.rerun()
 
-    # --- POSIÇÕES DOS 8 ASSENTOS (IGUAL À MESA DE POKER) ---
+    # --- POSIÇÕES DOS 8 ASSENTOS ---
     posicoes_assentos = [
-        (68, 10),  # Assento 1 (Esquerda Inferior)
-        (28, 10),  # Assento 2 (Esquerda Superior)
+        (68, 11),  # Assento 1 (Esquerda Inferior)
+        (28, 11),  # Assento 2 (Esquerda Superior)
         (8, 33),   # Assento 3 (Topo Esquerda)
         (8, 67),   # Assento 4 (Topo Direita)
-        (28, 90),  # Assento 5 (Direita Superior)
-        (68, 90),  # Assento 6 (Direita Inferior)
+        (28, 89),  # Assento 5 (Direita Superior)
+        (68, 89),  # Assento 6 (Direita Inferior)
         (89, 67),  # Assento 7 (Base Direita)
         (89, 33),  # Assento 8 (Base Esquerda)
     ]
@@ -242,14 +266,16 @@ def renderizar_mesa():
     lista_jogadores = list(sala["jogadores"].items())
     jogador_da_vez = sala["ordem_turnos"][sala["indice_vez"]] if sala["status"] == "PALPITE" else None
 
-    # Texto central do feltro
+    # Texto central do feltro com o total de palitos vivos
+    info_vivos = f"<div style='font-size:11px; color:#FFD166; margin-top:4px;'>Em jogo: {total_palitos_mesa} palitos ({min_palpite_atual} a {total_palitos_mesa})</div>"
+
     if sala["status"] == "RESULTADO" or sala["status"] == "FIM":
         soma_mesa = sum(p["mao"] for p in sala["jogadores"].values())
-        centro_html = f"<div style='font-size:13px; letter-spacing:1px;'>SOMA NA MESA</div><div style='font-size:28px; font-weight:bold; color:#FFD166;'>{soma_mesa} 🥢</div>"
+        centro_html = f"<div style='font-size:12px; letter-spacing:1px;'>SOMA NA MESA</div><div style='font-size:26px; font-weight:bold; color:#FFD166;'>{soma_mesa} palito(s)</div>"
     elif sala["status"] == "PALPITE":
-        centro_html = f"<div style='font-size:12px;'>VEZ DO PALPITE</div><div style='font-size:16px; font-weight:bold; color:#FFF;'>🗣️ {jogador_da_vez}</div>"
+        centro_html = f"<div style='font-size:12px;'>VEZ DO PALPITE</div><div style='font-size:16px; font-weight:bold; color:#FFF;'>🗣️ {jogador_da_vez}</div>{info_vivos}"
     elif sala["status"] == "ESCONDER":
-        centro_html = "<div style='font-size:14px; font-weight:bold;'>✊ ESCONDAM OS PALITOS</div>"
+        centro_html = f"<div style='font-size:14px; font-weight:bold;'>✊ ESCONDAM OS PALITOS</div>{info_vivos}"
     else:
         centro_html = f"<div style='font-size:15px; font-weight:bold;'>MESA {st.session_state.sala_atual}</div><div style='font-size:12px;'>Aguardando jogadores...</div>"
 
@@ -260,24 +286,30 @@ def renderizar_mesa():
         if idx < len(lista_jogadores):
             nome_p, dados_p = lista_jogadores[idx]
             classe_turno = "turno-ativo" if nome_p == jogador_da_vez else ""
-            palitos_str = "🥢" * dados_p["palitos"] if dados_p["palitos"] > 0 else "🏆"
             
+            # Desenha os palitos amarelos brilhantes
+            if dados_p["palitos"] > 0:
+                palitos_html = "".join(['<span class="palito-amarelo"></span>' for _ in range(dados_p["palitos"])])
+            else:
+                palitos_html = "🏆"
+
+            # Mostra o palpite fixo ao lado do nome e dos palitos assim que o jogador falar
+            palpite_lado = f'<span class="tag-palpite">🎯 {dados_p["palpite"]}</span>' if dados_p["palpite"] is not None else ""
+            
+            # Plaquinha amarela inferior de status
             if sala["status"] == "LOBBY":
                 acao_str = "✅ Pronto"
             elif sala["status"] == "ESCONDER":
                 acao_str = "✊ Fechada" if dados_p["pronto"] else "⏳ Escolhendo"
             elif sala["status"] == "PALPITE":
-                acao_str = f"🎯 Chute: {dados_p['palpite']}" if dados_p["palpite"] is not None else "✊ Aguardando"
+                acao_str = f"Pediu {dados_p['palpite']}" if dados_p["palpite"] is not None else "✊ Aguardando"
             else:
-                chute_info = f" | 🎯{dados_p['palpite']}" if dados_p["palpite"] is not None else ""
-                acao_str = f"🖐️ Baixou: {dados_p['mao']}{chute_info}"
+                acao_str = f"🖐️ Baixou: {dados_p['mao']}"
 
-            # HTML em linha única (sem indentação) para o Streamlit não tratar como código
-            assentos_html += f'<div class="assento {classe_turno}" style="top: {top_pct}%; left: {left_pct}%;"><div class="circulo-avatar">{dados_p["avatar"]}</div><div class="etiqueta-nome">{nome_p} {palitos_str}</div><div class="badge-acao">{acao_str}</div></div>'
+            assentos_html += f'<div class="assento {classe_turno}" style="top: {top_pct}%; left: {left_pct}%;"><div class="circulo-avatar">{dados_p["avatar"]}</div><div class="etiqueta-nome"><span>{nome_p}</span><span>{palitos_html}</span>{palpite_lado}</div><div class="badge-acao">{acao_str}</div></div>'
         else:
             assentos_html += f'<div class="assento" style="top: {top_pct}%; left: {left_pct}%;"><div class="circulo-avatar circulo-vazio">{idx + 1}</div></div>'
 
-    # Renderiza a mesa completa sem espaços à esquerda
     mesa_completa_html = f'<div class="sala-container"><div class="mesa-feltro"><div class="mesa-linha-interna">{centro_html}</div></div>{assentos_html}</div>'
     st.markdown(mesa_completa_html, unsafe_allow_html=True)
 
@@ -333,7 +365,7 @@ def renderizar_mesa():
         max_soma = sum(p["palitos"] for p in sala["jogadores"].values())
 
         if jogador_da_vez == st.session_state.meu_nome:
-            st.success(f"🔥 **SUA VEZ DE FALAR!** (Você escondeu **{eu['mao']}** palito(s))")
+            st.success(f"🔥 **SUA VEZ DE FALAR!** (Você escondeu **{eu['mao']}** palito(s) | Total na mesa: **{max_soma}**)")
 
             opcoes_validas = [n for n in range(min_soma, max_soma + 1) if n not in palpites_ja_feitos]
             if palpites_ja_feitos:
