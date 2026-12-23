@@ -26,104 +26,104 @@ salas = get_server_rooms()
 
 # --- ESTILIZAÇÃO CUSTOMIZADA (MESA DE FELTRO OVAL) ---
 st.markdown("""
-    <style>
-    .sala-container {
-        position: relative;
-        width: 100%;
-        max-width: 680px;
-        height: 360px;
-        margin: 25px auto 35px auto;
-        background: radial-gradient(circle, #18181f 0%, #0d0d12 100%);
-        border-radius: 24px;
-        padding: 20px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    .mesa-feltro {
-        position: absolute;
-        top: 16%;
-        left: 12%;
-        width: 76%;
-        height: 68%;
-        background: radial-gradient(ellipse at center, #1e6b34 0%, #11421f 100%);
-        border: 12px solid #4a2c18;
-        border-radius: 140px;
-        box-shadow: inset 0 0 25px rgba(0,0,0,0.8), 0 8px 20px rgba(0,0,0,0.7);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .mesa-linha-interna {
-        width: 84%;
-        height: 74%;
-        border: 2px solid rgba(255, 255, 255, 0.22);
-        border-radius: 110px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        color: rgba(255, 255, 255, 0.85);
-        text-align: center;
-        pointer-events: none;
-    }
-    .assento {
-        position: absolute;
-        transform: translate(-50%, -50%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        z-index: 10;
-        width: 110px;
-    }
-    .circulo-avatar {
-        width: 54px;
-        height: 54px;
-        border-radius: 50%;
-        background: radial-gradient(circle at 30% 30%, #3a3a42, #1c1c21);
-        border: 3px solid #a0a0ab;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.8);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 26px;
-        color: #FFFFFF !important;
-    }
-    .circulo-vazio {
-        opacity: 0.45;
-        font-size: 16px;
-        font-weight: bold;
-        color: #CCCCCC !important;
-    }
-    .turno-ativo .circulo-avatar {
-        border: 3px solid #ff4b4b;
-        box-shadow: 0 0 18px #ff4b4b, 0 0 6px #ffffff;
-        transform: scale(1.08);
-    }
-    .etiqueta-nome {
-        margin-top: 4px;
-        background-color: rgba(18, 18, 24, 0.92);
-        color: #FFFFFF !important;
-        padding: 2px 8px;
-        border-radius: 10px;
-        border: 1px solid #444;
-        font-size: 12px;
-        font-weight: bold;
-        white-space: nowrap;
-        max-width: 105px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        text-align: center;
-    }
-    .badge-acao {
-        background-color: #ffd166;
-        color: #111111 !important;
-        font-size: 11px;
-        font-weight: 800;
-        padding: 1px 7px;
-        border-radius: 8px;
-        margin-top: 2px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.6);
-    }
-    </style>
+<style>
+.sala-container {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    height: 360px;
+    margin: 25px auto 35px auto;
+    background: radial-gradient(circle, #18181f 0%, #0d0d12 100%);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.mesa-feltro {
+    position: absolute;
+    top: 16%;
+    left: 12%;
+    width: 76%;
+    height: 68%;
+    background: radial-gradient(ellipse at center, #1e6b34 0%, #11421f 100%);
+    border: 12px solid #4a2c18;
+    border-radius: 140px;
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.8), 0 8px 20px rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mesa-linha-interna {
+    width: 84%;
+    height: 74%;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    border-radius: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.85);
+    text-align: center;
+    pointer-events: none;
+}
+.assento {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+    width: 110px;
+}
+.circulo-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #3a3a42, #1c1c21);
+    border: 3px solid #a0a0ab;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: #FFFFFF !important;
+}
+.circulo-vazio {
+    opacity: 0.45;
+    font-size: 16px;
+    font-weight: bold;
+    color: #CCCCCC !important;
+}
+.turno-ativo .circulo-avatar {
+    border: 3px solid #ff4b4b;
+    box-shadow: 0 0 18px #ff4b4b, 0 0 6px #ffffff;
+    transform: scale(1.08);
+}
+.etiqueta-nome {
+    margin-top: 4px;
+    background-color: rgba(18, 18, 24, 0.92);
+    color: #FFFFFF !important;
+    padding: 2px 8px;
+    border-radius: 10px;
+    border: 1px solid #444;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+    max-width: 105px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+}
+.badge-acao {
+    background-color: #ffd166;
+    color: #111111 !important;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 8px;
+    margin-top: 2px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+}
+</style>
 """, unsafe_allow_html=True)
 # --- INICIALIZAÇÃO DA SESSÃO LOCAL ---
 if "sala_atual" not in st.session_state:
@@ -262,43 +262,24 @@ def renderizar_mesa():
             classe_turno = "turno-ativo" if nome_p == jogador_da_vez else ""
             palitos_str = "🥢" * dados_p["palitos"] if dados_p["palitos"] > 0 else "🏆"
             
-            # Define o que aparece na plaquinha amarela de ação/mão
             if sala["status"] == "LOBBY":
                 acao_str = "✅ Pronto"
             elif sala["status"] == "ESCONDER":
                 acao_str = "✊ Fechada" if dados_p["pronto"] else "⏳ Escolhendo"
             elif sala["status"] == "PALPITE":
                 acao_str = f"🎯 Chute: {dados_p['palpite']}" if dados_p["palpite"] is not None else "✊ Aguardando"
-            else:  # RESULTADO ou FIM
+            else:
                 chute_info = f" | 🎯{dados_p['palpite']}" if dados_p["palpite"] is not None else ""
                 acao_str = f"🖐️ Baixou: {dados_p['mao']}{chute_info}"
 
-            assentos_html += f"""
-            <div class="assento {classe_turno}" style="top: {top_pct}%; left: {left_pct}%;">
-                <div class="circulo-avatar">{dados_p['avatar']}</div>
-                <div class="etiqueta-nome">{nome_p} {palitos_str}</div>
-                <div class="badge-acao">{acao_str}</div>
-            </div>
-            """
+            # HTML em linha única (sem indentação) para o Streamlit não tratar como código
+            assentos_html += f'<div class="assento {classe_turno}" style="top: {top_pct}%; left: {left_pct}%;"><div class="circulo-avatar">{dados_p["avatar"]}</div><div class="etiqueta-nome">{nome_p} {palitos_str}</div><div class="badge-acao">{acao_str}</div></div>'
         else:
-            # Assento vazio numerado de 1 a 8
-            assentos_html += f"""
-            <div class="assento" style="top: {top_pct}%; left: {left_pct}%;">
-                <div class="circulo-avatar circulo-vazio">{idx + 1}</div>
-            </div>
-            """
+            assentos_html += f'<div class="assento" style="top: {top_pct}%; left: {left_pct}%;"><div class="circulo-avatar circulo-vazio">{idx + 1}</div></div>'
 
-    # Renderiza a mesa completa
-    st.markdown(f"""
-    <div class="sala-container">
-        <div class="mesa-feltro">
-            <div class="mesa-linha-interna">
-                {centro_html}
-            </div>
-        </div>
-        {assentos_html}
-    </div>
-    """, unsafe_allow_html=True)
+    # Renderiza a mesa completa sem espaços à esquerda
+    mesa_completa_html = f'<div class="sala-container"><div class="mesa-feltro"><div class="mesa-linha-interna">{centro_html}</div></div>{assentos_html}</div>'
+    st.markdown(mesa_completa_html, unsafe_allow_html=True)
 
     # -----------------------------------------------------------------
     # FASE 0: LOBBY
@@ -428,4 +409,5 @@ def renderizar_mesa():
         with st.expander("📜 Histórico da Mesa"):
             for item in sala["historico"]:
                 st.markdown(f"- {item}")
+
 renderizar_mesa()
