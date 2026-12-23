@@ -328,7 +328,7 @@ def renderizar_mesa():
     # FASE 1: ESCONDER PALITOS
     # -----------------------------------------------------------------
     elif sala["status"] == "ESCONDER":
-        st.subheader("1️⃣ Esconda seus palitos na mão fechada ✊")
+        st.subheader(f"1️⃣ {st.session_state.meu_nome.upper()}, esconda seus palitos na mão fechada ✊")
 
         # REGRA DE ABERTURA: Sem lona (0) na Rodada 1
         if sala["rodada"] == 1:
@@ -358,14 +358,14 @@ def renderizar_mesa():
     # FASE 2: PALPITES
     # -----------------------------------------------------------------
     elif sala["status"] == "PALPITE":
-        st.subheader("2️⃣ Hora dos Palpites 🗣️")
+        st.subheader(f"2️⃣ {st.session_state.meu_nome.upper()}, hora dos palpites! 🗣️")
 
         palpites_ja_feitos = [p["palpite"] for p in sala["jogadores"].values() if p["palpite"] is not None]
         min_soma = len(sala["jogadores"]) if sala["rodada"] == 1 else 0
         max_soma = sum(p["palitos"] for p in sala["jogadores"].values())
 
         if jogador_da_vez == st.session_state.meu_nome:
-            st.success(f"🔥 **SUA VEZ DE FALAR!** (Você escondeu **{eu['mao']}** palito(s) | Total na mesa: **{max_soma}**)")
+            st.success(f"🔥 **{st.session_state.meu_nome.upper()}, É A SUA VEZ DE FALAR!** (Você escondeu **{eu['mao']}** palito(s) | Total na mesa: **{max_soma}**)")
 
             opcoes_validas = [n for n in range(min_soma, max_soma + 1) if n not in palpites_ja_feitos]
             if palpites_ja_feitos:
