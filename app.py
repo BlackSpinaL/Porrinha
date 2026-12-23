@@ -24,20 +24,104 @@ def get_server_rooms():
 
 salas = get_server_rooms()
 
-# --- ESTILIZAÇÃO CUSTOMIZADA ---
+# --- ESTILIZAÇÃO CUSTOMIZADA (MESA DE FELTRO OVAL) ---
 st.markdown("""
     <style>
-    .player-card {
-        background-color: #1E1E24;
-        padding: 10px;
+    .sala-container {
+        position: relative;
+        width: 100%;
+        max-width: 680px;
+        height: 360px;
+        margin: 25px auto 35px auto;
+        background: radial-gradient(circle, #18181f 0%, #0d0d12 100%);
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .mesa-feltro {
+        position: absolute;
+        top: 16%;
+        left: 12%;
+        width: 76%;
+        height: 68%;
+        background: radial-gradient(ellipse at center, #1e6b34 0%, #11421f 100%);
+        border: 12px solid #4a2c18;
+        border-radius: 140px;
+        box-shadow: inset 0 0 25px rgba(0,0,0,0.8), 0 8px 20px rgba(0,0,0,0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .mesa-linha-interna {
+        width: 84%;
+        height: 74%;
+        border: 2px solid rgba(255, 255, 255, 0.22);
+        border-radius: 110px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.85);
+        text-align: center;
+        pointer-events: none;
+    }
+    .assento {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 10;
+        width: 110px;
+    }
+    .circulo-avatar {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, #3a3a42, #1c1c21);
+        border: 3px solid #a0a0ab;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        color: #FFFFFF !important;
+    }
+    .circulo-vazio {
+        opacity: 0.45;
+        font-size: 16px;
+        font-weight: bold;
+        color: #CCCCCC !important;
+    }
+    .turno-ativo .circulo-avatar {
+        border: 3px solid #ff4b4b;
+        box-shadow: 0 0 18px #ff4b4b, 0 0 6px #ffffff;
+        transform: scale(1.08);
+    }
+    .etiqueta-nome {
+        margin-top: 4px;
+        background-color: rgba(18, 18, 24, 0.92);
+        color: #FFFFFF !important;
+        padding: 2px 8px;
         border-radius: 10px;
-        border: 1px solid #3A3A45;
-        margin-bottom: 10px;
+        border: 1px solid #444;
+        font-size: 12px;
+        font-weight: bold;
+        white-space: nowrap;
+        max-width: 105px;
+        overflow: hidden;
+        text-overflow: ellipsis;
         text-align: center;
     }
-    .turno-ativo {
-        border: 2px solid #FF4B4B !important;
-        background-color: #2E1A1A !important;
+    .badge-acao {
+        background-color: #ffd166;
+        color: #111111 !important;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 1px 7px;
+        border-radius: 8px;
+        margin-top: 2px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.6);
     }
     </style>
 """, unsafe_allow_html=True)
@@ -143,36 +227,78 @@ def renderizar_mesa():
             st.session_state.sala_atual = None
             st.rerun()
 
-    # --- GRID DE JOGADORES (4 POR LINHA, SUPORTA ATÉ 8) ---
+    # --- POSIÇÕES DOS 8 ASSENTOS (IGUAL À MESA DE POKER) ---
+    posicoes_assentos = [
+        (68, 10),  # Assento 1 (Esquerda Inferior)
+        (28, 10),  # Assento 2 (Esquerda Superior)
+        (8, 33),   # Assento 3 (Topo Esquerda)
+        (8, 67),   # Assento 4 (Topo Direita)
+        (28, 90),  # Assento 5 (Direita Superior)
+        (68, 90),  # Assento 6 (Direita Inferior)
+        (89, 67),  # Assento 7 (Base Direita)
+        (89, 33),  # Assento 8 (Base Esquerda)
+    ]
+
     lista_jogadores = list(sala["jogadores"].items())
     jogador_da_vez = sala["ordem_turnos"][sala["indice_vez"]] if sala["status"] == "PALPITE" else None
 
-    for i in range(0, len(lista_jogadores), 4):
-        cols = st.columns(4)
-        for idx, (nome_p, dados_p) in enumerate(lista_jogadores[i:i+4]):
-            with cols[idx]:
-                if sala["status"] == "LOBBY":
-                    status_icone = "✅"
-                elif sala["status"] == "RESULTADO" or sala["status"] == "FIM":
-                    status_icone = f"🖐️ ({dados_p['mao']})"
-                else:
-                    status_icone = "✊" if dados_p["pronto"] else "⏳"
+    # Texto central do feltro
+    if sala["status"] == "RESULTADO" or sala["status"] == "FIM":
+        soma_mesa = sum(p["mao"] for p in sala["jogadores"].values())
+        centro_html = f"<div style='font-size:13px; letter-spacing:1px;'>SOMA NA MESA</div><div style='font-size:28px; font-weight:bold; color:#FFD166;'>{soma_mesa} 🥢</div>"
+    elif sala["status"] == "PALPITE":
+        centro_html = f"<div style='font-size:12px;'>VEZ DO PALPITE</div><div style='font-size:16px; font-weight:bold; color:#FFF;'>🗣️ {jogador_da_vez}</div>"
+    elif sala["status"] == "ESCONDER":
+        centro_html = "<div style='font-size:14px; font-weight:bold;'>✊ ESCONDAM OS PALITOS</div>"
+    else:
+        centro_html = f"<div style='font-size:15px; font-weight:bold;'>MESA {st.session_state.sala_atual}</div><div style='font-size:12px;'>Aguardando jogadores...</div>"
 
-                palitos_visuais = "🥢" * dados_p["palitos"] if dados_p["palitos"] > 0 else "🏆 ZERO"
-                palpite_txt = f"🎯 **{dados_p['palpite']}**" if dados_p["palpite"] is not None else "🎯 -"
-                classe_extra = "turno-ativo" if nome_p == jogador_da_vez else ""
+    assentos_html = ""
+    for idx in range(MAX_JOGADORES):
+        top_pct, left_pct = posicoes_assentos[idx]
+        
+        if idx < len(lista_jogadores):
+            nome_p, dados_p = lista_jogadores[idx]
+            classe_turno = "turno-ativo" if nome_p == jogador_da_vez else ""
+            palitos_str = "🥢" * dados_p["palitos"] if dados_p["palitos"] > 0 else "🏆"
+            
+            # Define o que aparece na plaquinha amarela de ação/mão
+            if sala["status"] == "LOBBY":
+                acao_str = "✅ Pronto"
+            elif sala["status"] == "ESCONDER":
+                acao_str = "✊ Fechada" if dados_p["pronto"] else "⏳ Escolhendo"
+            elif sala["status"] == "PALPITE":
+                acao_str = f"🎯 Chute: {dados_p['palpite']}" if dados_p["palpite"] is not None else "✊ Aguardando"
+            else:  # RESULTADO ou FIM
+                chute_info = f" | 🎯{dados_p['palpite']}" if dados_p["palpite"] is not None else ""
+                acao_str = f"🖐️ Baixou: {dados_p['mao']}{chute_info}"
 
-                st.markdown(f"""
-                <div class="player-card {classe_extra}">
-                    <div style="font-size:15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        <b>{dados_p['avatar']} {nome_p}</b> {status_icone}
-                    </div>
-                    <div style="font-size:15px; margin: 5px 0;">{palitos_visuais}</div>
-                    <div style="font-size:13px; color:#CCC;">{palpite_txt}</div>
-                </div>
-                """, unsafe_allow_html=True)
+            assentos_html += f"""
+            <div class="assento {classe_turno}" style="top: {top_pct}%; left: {left_pct}%;">
+                <div class="circulo-avatar">{dados_p['avatar']}</div>
+                <div class="etiqueta-nome">{nome_p} {palitos_str}</div>
+                <div class="badge-acao">{acao_str}</div>
+            </div>
+            """
+        else:
+            # Assento vazio numerado de 1 a 8
+            assentos_html += f"""
+            <div class="assento" style="top: {top_pct}%; left: {left_pct}%;">
+                <div class="circulo-avatar circulo-vazio">{idx + 1}</div>
+            </div>
+            """
 
-    st.divider()
+    # Renderiza a mesa completa
+    st.markdown(f"""
+    <div class="sala-container">
+        <div class="mesa-feltro">
+            <div class="mesa-linha-interna">
+                {centro_html}
+            </div>
+        </div>
+        {assentos_html}
+    </div>
+    """, unsafe_allow_html=True)
 
     # -----------------------------------------------------------------
     # FASE 0: LOBBY
@@ -302,5 +428,4 @@ def renderizar_mesa():
         with st.expander("📜 Histórico da Mesa"):
             for item in sala["historico"]:
                 st.markdown(f"- {item}")
-
 renderizar_mesa()
